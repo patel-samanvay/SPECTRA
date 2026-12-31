@@ -1,12 +1,33 @@
-# SPECTRA
+# SPECTRA · Counting people with Wi-Fi
 
 **Signal Processing and Environmental Classification Through Radio Analysis**
 
-Estimate aggregate occupancy from recorded Intel 5300 Wi-Fi measurements. Explore RSSI and CSI, replay a held-out recording, compare models and export local results. The supported count range is 0–7. Live capture is disabled. Use only authorized research data.
+How well can a model estimate the number of people in a room it has never seen? SPECTRA tests that question on Wi-Fi measurements from three rooms, each recorded at occupancies from zero to seven people. Models train on two rooms and predict the count in the third. Each room takes a turn as the test room.
 
-## Streamlit results demo
+## Try the interactive demo
 
-Choose a held-out room, recorded occupancy and model to replay saved estimates. The demo compares 152 configurations and includes 333,505 window predictions. It does not read raw recordings, load model weights, train models or connect to the local API.
+1. Select **Room C** and **3** people. This selects a recording with a known count. The model never receives that count as an input.
+2. Choose **Hybrid** and a **2 s** window. Press **Play** or drag the window slider. The dashed line shows the recorded count and the solid line shows the model's estimates.
+3. Switch rooms while keeping the model fixed. Compare the MAE bars across rooms, then use **Compare models** to filter the table and download a CSV.
+
+The viewer replays **333,505 saved predictions across 152 configurations**. Many models use the same recordings, so this total counts predictions across experiments. The app runs without live sensors, raw recordings, model weights, a training service or a separate API.
+
+## What the experiments showed
+
+For the standard two-second experiments, linear regression on channel state information (CSI) gave the lowest average count error. Adding received signal strength (RSSI) did not improve that result. The table shows the lowest mean absolute error (MAE) for each signal in this comparison, plus a baseline that predicts the training mean.
+
+| Signal | Model | MAE in people ↓ | Exact count | Within one person |
+| --- | --- | ---: | ---: | ---: |
+| Baseline | Training mean | 1.986 | 13.0% | 37.4% |
+| RSSI | Random forest regression | 1.249 | 25.1% | 63.5% |
+| CSI | Linear regression | **1.141** | 29.7% | 69.1% |
+| Hybrid | Random forest regression | 1.224 | 27.4% | 66.4% |
+
+Each room has equal weight. For example, an estimate of 4 when the recorded count is 3 contributes an absolute error of 1. It counts toward “within one person” and misses “exact count.”
+
+Across the wider set of experiments, hybrid Extra Trees regression with ten-second windows reached **1.030 MAE**. The longer window trades faster updates for more signal history. The same three rooms were used to compare many configurations, and adjacent windows are correlated. These results are exploratory. Performance in a new building remains unknown.
+
+## Run the viewer locally
 
 Run these commands from the repository root in a fresh Python 3.12 or 3.13 environment.
 
@@ -17,13 +38,13 @@ python -m streamlit run demo/streamlit_app.py
 
 For Streamlit Community Cloud, select branch `main`, entrypoint `demo/streamlit_app.py` and Python 3.12. The app uses the dependencies in `demo/requirements.txt` and the bundled `demo/predictions.json.gz`. To refresh that file after restoring the benchmark results, run `python demo/prepare.py` locally and review the export before publishing.
 
-## Start on Windows
+## Restore the full offline project on Windows
 
 **Restoring from GitHub** — Clone this repository, then get the model and result ZIPs from [the v1.0.0 release](https://github.com/patel-samanvay/SPECTRA/releases/tag/v1.0.0). Check the SHA-256 values and extract both at the repository root. Download the [original RadioPoints ZIP](https://github.com/RadioPoints/Device-free_RF_Human_Sensing_Datasets/archive/refs/heads/master.zip) separately and keep its original name. Run `setup.bat`, `process_dataset.bat` and `run.bat` in order. The clone already contains the source, so you can skip the source ZIP.
 
 Double-click **run.bat** or run `.\run.bat` from PowerShell. If the environment or frontend build is missing, the launcher calls setup to rebuild it. Open [the local dashboard](http://127.0.0.1:8766/) if the browser does not open. Ctrl+C stops the server in its console. Choose **Occupancy estimation**, select a recording and a model, then press Play. The model receives measurements only. The recorded count is displayed separately.
 
-For a fresh installation use 64-bit Python 3.13, Node.js 22.12+ with npm and optionally uv. Put `Device-free_RF_Human_Sensing_Datasets-master.zip` beside this README. If restoring this release, extract all three trusted archives into the same directory, preserving paths. The original recordings must be supplied separately. Internet access is needed to install dependencies. Dashboard assets and processing work offline after setup.
+For a fresh installation use 64-bit Python 3.13, Node.js 22.12+ with npm and optionally uv. Put `Device-free_RF_Human_Sensing_Datasets-master.zip` beside this README. If starting without a Git clone, extract the source archive as well, preserving paths. The original recordings must be supplied separately. Internet access is needed to install dependencies. Dashboard assets and processing work offline after setup.
 
 | Windows command | Purpose |
 | --- | --- |
@@ -36,9 +57,9 @@ For a fresh installation use 64-bit Python 3.13, Node.js 22.12+ with npm and opt
 | `.\run_tests.bat` | Pytest, Vitest, production build and headless Edge test on port 8778 |
 | `.\export_results.bat` | Recheck predictions and create the three ZIPs and SHA-256 manifest |
 
-Setup selects the cu128 lock when nvidia-smi is present. For CPU-only installation set `$env:SPECTRA_CPU='1'` before setup. The prepared .venv is CUDA-capable. The separate .cpu environment was used for the standard benchmark. Both environments are excluded from distribution. On another platform use the platform-appropriate PyTorch build. Tested on Windows 11, Python 3.13.7, Node 26.7.0. The frontend uses local CSS and ECharts. No paid services or hardware interfaces are required.
+Setup selects the cu128 lock when nvidia-smi is present. For CPU-only installation set `$env:SPECTRA_CPU='1'` before setup. The standard benchmark used a separate CPU environment. Local environments are excluded from distribution. On another platform use the platform-appropriate PyTorch build. Tested on Windows 11, Python 3.13.7, Node 26.7.0. The frontend uses local CSS and ECharts. No paid services or hardware interfaces are required.
 
-## Linux shell
+## Full CPU workflow on Linux
 
 The following is the portable CPU workflow for x86-64. Linux was not run on this Windows host. The browser test needs Chrome when using the channel below.
 
@@ -65,10 +86,9 @@ python -m scripts.serve
 
 Use `python -m src.train scripts/cuda.json` for the additional seed-17 hybrid CNN. Device selection is automatic. `python -m scripts.verify` independently checks the delivered predictions using the local models. `python -m src.train standard --force` intentionally replaces that profile's matching artifacts. The default reuses complete matching folds. Back up work before changing model or feature code and use a fresh output directory for a new version.
 
-## What the results mean
+## Technical guides
 
-The standard two-second CSI linear model averaged **1.141 people MAE** and **29.7% exact accuracy** across held-out rooms. The broader exploratory comparisons include longer windows. These are correlated measurements in three environments. Generalization to an unrelated room or radio is unknown. Read [RESULTS](RESULTS.md) and [KNOWN_ISSUES](KNOWN_ISSUES.md) before interpreting rankings.
-
+- [Measured results](RESULTS.md) and [known limitations](KNOWN_ISSUES.md)
 - [Architecture and API](ARCHITECTURE.md)
 - [Dataset and audit](DATASET_GUIDE.md)
 - [Signal and feature definitions](SIGNAL_PROCESSING.md)
