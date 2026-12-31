@@ -1,10 +1,14 @@
 # SPECTRA · Counting people with Wi-Fi
 
+[**Open the interactive Streamlit demo**](https://spectra-wifi.streamlit.app/) · [View the full benchmark](RESULTS.md) · [Download models and results](https://github.com/patel-samanvay/SPECTRA/releases/tag/v1.0.0)
+
 **Signal Processing and Environmental Classification Through Radio Analysis**
 
 How well can a model estimate the number of people in a room it has never seen? SPECTRA tests that question on Wi-Fi measurements from three rooms, each recorded at occupancies from zero to seven people. Models train on two rooms and predict the count in the third. Each room takes a turn as the test room.
 
 ## Try the interactive demo
+
+Open [spectra-wifi.streamlit.app](https://spectra-wifi.streamlit.app/) in a browser. On a narrow screen, expand the sidebar to see the recording and experiment controls.
 
 1. Select **Room C** and **3** people. This selects a recording with a known count. The model never receives that count as an input.
 2. Choose **Hybrid** and a **2 s** window. Press **Play** or drag the window slider. The dashed line shows the recorded count and the solid line shows the model's estimates.
@@ -36,9 +40,14 @@ python -m pip install -r demo/requirements.txt
 python -m streamlit run demo/streamlit_app.py
 ```
 
-For Streamlit Community Cloud, select branch `main`, entrypoint `demo/streamlit_app.py` and Python 3.12. The app uses the dependencies in `demo/requirements.txt` and the bundled `demo/predictions.json.gz`. To refresh that file after restoring the benchmark results, run `python demo/prepare.py` locally and review the export before publishing.
+Streamlit Community Cloud runs [demo/streamlit_app.py](demo/streamlit_app.py) from `main` on Python 3.12. The app uses [demo/requirements.txt](demo/requirements.txt) and the bundled `demo/predictions.json.gz`. To refresh that file after restoring the benchmark results, run `python demo/prepare.py` locally and review the export before publishing.
 
 ## Restore the full offline project on Windows
+
+```powershell
+git clone https://github.com/patel-samanvay/SPECTRA.git
+cd SPECTRA
+```
 
 **Restoring from GitHub** — Clone this repository, then get the model and result ZIPs from [the v1.0.0 release](https://github.com/patel-samanvay/SPECTRA/releases/tag/v1.0.0). Check the SHA-256 values and extract both at the repository root. Download the [original RadioPoints ZIP](https://github.com/RadioPoints/Device-free_RF_Human_Sensing_Datasets/archive/refs/heads/master.zip) separately and keep its original name. Run `setup.bat`, `process_dataset.bat` and `run.bat` in order. The clone already contains the source, so you can skip the source ZIP.
 
