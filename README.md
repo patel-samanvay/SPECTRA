@@ -4,11 +4,24 @@
 
 Estimate aggregate occupancy from recorded Intel 5300 Wi-Fi measurements. Explore RSSI and CSI, replay a held-out recording, compare models and export local results. The supported count range is 0–7. Live capture is disabled. Use only authorized research data.
 
+## Streamlit results demo
+
+Choose a held-out room, recorded occupancy and model to replay saved estimates. The demo compares 152 configurations and includes 333,505 window predictions. It does not read raw recordings, load model weights, train models or connect to the local API.
+
+Run these commands from the repository root in a fresh Python 3.12 or 3.13 environment.
+
+```sh
+python -m pip install -r demo/requirements.txt
+python -m streamlit run demo/streamlit_app.py
+```
+
+For Streamlit Community Cloud, select branch `main`, entrypoint `demo/streamlit_app.py` and Python 3.12. The app uses the dependencies in `demo/requirements.txt` and the bundled `demo/predictions.json.gz`. To refresh that file after restoring the benchmark results, run `python demo/prepare.py` locally and review the export before publishing.
+
 ## Start on Windows
 
 **Restoring from GitHub** — Clone this repository, then get the model and result ZIPs from [the v1.0.0 release](https://github.com/patel-samanvay/SPECTRA/releases/tag/v1.0.0). Check the SHA-256 values and extract both at the repository root. Download the [original RadioPoints ZIP](https://github.com/RadioPoints/Device-free_RF_Human_Sensing_Datasets/archive/refs/heads/master.zip) separately and keep its original name. Run `setup.bat`, `process_dataset.bat` and `run.bat` in order. The clone already contains the source, so you can skip the source ZIP.
 
-The prepared workspace includes the environment, frontend build, data and trained models. Double-click **run.bat** or run `.\run.bat` from PowerShell. Open [the local dashboard](http://127.0.0.1:8766/) if the browser does not open. Ctrl+C stops the server in its console. Choose **Occupancy estimation**, select a recording and a model, then press Play. The model receives measurements only. The recorded count is displayed separately.
+Double-click **run.bat** or run `.\run.bat` from PowerShell. If the environment or frontend build is missing, the launcher calls setup to rebuild it. Open [the local dashboard](http://127.0.0.1:8766/) if the browser does not open. Ctrl+C stops the server in its console. Choose **Occupancy estimation**, select a recording and a model, then press Play. The model receives measurements only. The recorded count is displayed separately.
 
 For a fresh installation use 64-bit Python 3.13, Node.js 22.12+ with npm and optionally uv. Put `Device-free_RF_Human_Sensing_Datasets-master.zip` beside this README. If restoring this release, extract all three trusted archives into the same directory, preserving paths. The original recordings must be supplied separately. Internet access is needed to install dependencies. Dashboard assets and processing work offline after setup.
 
